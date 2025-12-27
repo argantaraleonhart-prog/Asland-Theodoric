@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>ASLAND T</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flipbook Zoomable</title>
+  <style>
+    :root {
+      --width: 320px;
+      --height: 450px;
+      --page-color: #fffaf0;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #1a1a1a;
+      margin: 0;
+      perspective: 2000px;
+      overflow: hidden; /* Mencegah scrollbar muncul saat zoom */
+      font-family: 'Georgia', serif;
+      touch-action: none; /* Penting untuk custom zoom di HP */
+    }
+
+    /* Kontainer utama untuk menangani Zoom */
+    #zoom-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.1s ease-out;
+      transform-origin: center;
+    }
+
+    .book {
+      position: relative;
+      width: var(--width);
+      height: var(--height);
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      transition: transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1);
+    }
+
+    .paper {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+      transform-origin: left;
+      transform-style: preserve-3d;
+      user-select: none;
+    }
+
+    .front, .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0; left: 0;
+      backface-visibility: hidden;
+      overflow: hidden;
+      background: var(--page-color);
+    }
+
+    /* Bayangan Tengah */
+    .front::after, .back::after {
+      content: "";
+      position: absolute;
+      top: 0; width: 40px; height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .front::after { left: 0; background: linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%); }
+    .back::after { right: 0; background: linear-gradient(to left, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 100%); }
+
+    .page-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    .back { transform: rotateY(180deg); }
+    .flipped { transform: rotateY(-180deg); }
+
+    .nav-zones {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      display: flex;
+      z-index: 2000;
+      pointer-events: none;
+    }
+    .zone { flex: 1; pointer-events: all; cursor: pointer; }
+
+    .hardcover-front { border-radius: 0 5px 5px 0; box-shadow: 10px 10px 30px rgba(0,0,0,0.5); }
+    .hardcover-back { border-radius: 5px 0 0 5px; box-shadow: -10px 10px 30px rgba(0,0,0,0.5); }
+  </style>
+</head>
+<body>
+
+<div class="nav-zones">
+  <div class="zone" onclick="goPrev()"></div>
+  <div class="zone" onclick="goNext()"></div>
+</div>
+
+<div id="zoom-container">
+  <div class="book" id="myBook">
+    <div id="p1" class="paper" style="z-index: 6;">
+      <div class="front hardcover-front"><img src="https://i.postimg.cc/gjv1SMzZ/Asland-Theodoric-(1).png" class="page-img"></div>
+      <div class="back"><img src="https://i.postimg.cc/Pf0wmTRJ/Asland-Theodoric-(15).png" class="page-img"></div>
+    </div>
+    <div id="p2" class="paper" style="z-index: 5;">
+      <div class="front"><img src="https://i.postimg.cc/mrHjyP2c/Asland-Theodoric-(2).png" class="page-img"></div>
+      <div class="back"><img src="https://i.postimg.cc/7ZxnjqMf/Asland-Theodoric-(11).png" class="page-img"></div>
+    </div>
+    <div id="p3" class="paper" style="z-index: 4;">
+      <div class="front"><img src="https://i.postimg.cc/SRFWd4xJ/Asland-Theodoric-(12).png" class="page-img"></div>
+      <div class="back"><img src="https://i.postimg.cc/T3YnCCfy/Asland-Theodoric-(13).png" class="page-img"></div>
+    </div>
+    <div id="p4" class="paper" style="z-index: 3;">
+      <div class="front"><img src="https://i.postimg.cc/0Nhm5vmZ/Asland-Theodoric-(14).png" class="page-img"></div>
+      <div class="back"><img src="https://i.postimg.cc/JhchBWB1/Asland-Theodoric-(17).png" class="page-img"></div>
+    </div>
+    <div id="p5" class="paper" style="z-index: 2;">
+      <div class="front"><img src="https://i.postimg.cc/xTsVW4G4/Asland-Theodoric-(8).png" class="page-img"></div>
+      <div class="back"><img src="https://i.postimg.cc/MT0htPK3/Asland-Theodoric-(9).png" class="page-img"></div>
+    </div>
+    <div id="p6" class="paper" style="z-index: 1;">
+      <div class="front"><img src="https://i.postimg.cc/MZfcZgpJ/Asland-Theodoric-(16).png" class="page-img"></div>
+      <div class="back hardcover-back"><img src="https://i.postimg.cc/fR3p1TRh/Asland-Theodoric-(10).png" class="page-img"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentLoc = 1;
+  const maxLoc = 7;
+  const totalPapers = 6;
+
+  // --- LOGIKA ZOOM ---
+  let scale = 1;
+  const zoomSpeed = 0.1;
+  const maxScale = 3;
+  const minScale = 0.5;
+  const zoomContainer = document.getElementById('zoom-container');
+
+  // Zoom menggunakan Mouse Wheel
+  window.addEventListener('wheel', (e) => {
+    if (e.deltaY < 0) {
+      scale = Math.min(maxScale, scale + zoomSpeed);
+    } else {
+      scale = Math.max(minScale, scale - zoomSpeed);
+    }
+    zoomContainer.style.transform = `scale(${scale})`;
+  }, { passive: false });
+
+  // Zoom menggunakan Pinch di HP
+  let initialDistance = null;
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      const dist = Math.hypot(
+        e.touches[0].pageX - e.touches[1].pageX,
+        e.touches[0].pageY - e.touches[1].pageY
+      );
+      if (initialDistance === null) {
+        initialDistance = dist;
+      } else {
+        const delta = dist / initialDistance;
+        scale = Math.min(maxScale, Math.max(minScale, scale * delta));
+        zoomContainer.style.transform = `scale(${scale})`;
+        initialDistance = dist;
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => { initialDistance = null; });
+
+  // --- LOGIKA BUKU ---
+  function updateZIndexes() {
+    for (let i = 1; i <= totalPapers; i++) {
+      const page = document.getElementById(`p${i}`);
+      if (i < currentLoc) {
+        page.style.zIndex = 10 + i;
+      } else {
+        page.style.zIndex = (totalPapers + 1) - i;
+      }
+    }
+  }
+
+  function goNext() {
+    if (currentLoc < maxLoc) {
+      const page = document.getElementById(`p${currentLoc}`);
+      page.classList.add("flipped");
+      page.style.zIndex = 100;
+      currentLoc++;
+      setTimeout(updateZIndexes, 600);
+      updateBookPosition();
+    }
+  }
+
+  function goPrev() {
+    if (currentLoc > 1) {
+      currentLoc--;
+      const page = document.getElementById(`p${currentLoc}`);
+      page.classList.remove("flipped");
+      page.style.zIndex = 100;
+      setTimeout(updateZIndexes, 600);
+      updateBookPosition();
+    }
+  }
+
+  function updateBookPosition() {
+    const book = document.getElementById("myBook");
+    if (currentLoc > 1 && currentLoc < maxLoc) {
+      book.style.transform = "translateX(50%)";
+    } else if (currentLoc === maxLoc) {
+      book.style.transform = "translateX(100%)";
+    } else {
+      book.style.transform = "translateX(0%)";
+    }
+  }
+
+  updateZIndexes();
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
